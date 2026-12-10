@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/split-sitemaps.mjs",
+    "build:cloudflare": "npm run build && node scripts/cloudflare-pages.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test:seo": "node scripts/seo-test.mjs",

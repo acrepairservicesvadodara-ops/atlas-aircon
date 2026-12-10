@@ -132,8 +132,8 @@ function localStore(root) {
   };
 }
 
-function githubStore() {
-  const { BLOG_GITHUB_REPOSITORY: repo, BLOG_GITHUB_TOKEN: token, BLOG_GITHUB_BRANCH: branch = 'main' } = process.env;
+function githubStore(env) {
+  const { BLOG_GITHUB_REPOSITORY: repo, BLOG_GITHUB_TOKEN: token, BLOG_GITHUB_BRANCH: branch = 'main' } = env;
   if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) {
     throw new EditorError(503, 'Publishing has not been configured for this site.');
   }
@@ -223,8 +223,8 @@ function checkRevision(existing, revision) {
 
 const sessionDuration = 8 * 60 * 60;
 
-function editorCredentials() {
-  return { username: process.env.BLOG_EDITOR_USERNAME, password: process.env.BLOG_EDITOR_PASSWORD };
+function editorCredentials(env) {
+  return { username: env.BLOG_EDITOR_USERNAME, password: env.BLOG_EDITOR_PASSWORD };
 }
 
 function equal(a, b) {
@@ -244,7 +244,7 @@ function sessionAuthorized(req, cookieName, key) {
   return Number.isSafeInteger(expiry) && expiry > Date.now() && equal(token, signSession(expiry, key));
 }
 
-async function handleEditor(req, res, { localRoot, credentials = editorCredentials() } = {}) {
+async function handleEditor(req, res, { localRoot, env = process.env, credentials = editorCredentials(env), origin } = {}) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -261,7 +261,7 @@ async function handleEditor(req, res, { localRoot, credentials = editorCredentia
       throw new EditorError(403, 'Open the editor on localhost.');
     }
     const scheme = local ? 'http' : 'https';
-    if (req.method === 'POST' && req.headers.origin !== `${scheme}://${host}`) {
+    if (req.method === 'POST' && req.headers.origin !== (origin ?? `${scheme}://${host}`)) {
       throw new EditorError(403, 'Open Blog Studio on this site to make changes.');
     }
     const { username, password } = credentials;
@@ -291,7 +291,7 @@ async function handleEditor(req, res, { localRoot, credentials = editorCredentia
     if (slug !== null && !legacy && (slug.length > 100 || !slugPattern.test(slug))) {
       throw new EditorError(400, 'Use a URL with lowercase letters, numbers, and single hyphens.');
     }
-    const store = localRoot ? localStore(localRoot) : githubStore();
+    const store = localRoot ? localStore(localRoot) : githubStore(env);
     if (req.method === 'GET' && !slug) return reply(200, { posts: await listPosts(store), local });
     if (!['GET', 'POST'].includes(req.method)) throw new EditorError(405, 'Use GET or POST.');
     if (!slug) throw new EditorError(400, 'Enter a URL for the post.');
