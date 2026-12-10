@@ -2,5 +2,10 @@
   "name": "atlas-aircon-cloudflare",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2025-10-01",
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "NODE_VERSION": "22",
+    "BLOG_EDITOR_USERNAME": "atlas-admin",
+    "BLOG_GITHUB_REPOSITORY": "rahulmedhe05/atlas-aircon-cloudflare"
+  }
 }

@@ -40,12 +40,12 @@ Use `npm run build:cloudflare` as the build command and `dist` as the output
 directory. Use Node.js 22 for the build. The checked-in Wrangler configuration
 enables Node compatibility for the Blog Studio Pages Function.
 
-Set the same server-side variables listed above in **Settings → Variables and
-Secrets**. Set `BLOG_GITHUB_REPOSITORY` to the repository connected to Pages and
-give the GitHub token Contents read/write permission on that repository. Store
-the editor password and token as secrets. A published edit commits to GitHub and
-Pages automatically rebuilds the public site when Git deployments are enabled
-for the branch.
+The checked-in configuration provides the non-secret editor username and GitHub
+repository. If you use another repository or username, update `wrangler.jsonc`.
+In **Settings → Variables and Secrets**, set `BLOG_EDITOR_PASSWORD` and
+`BLOG_GITHUB_TOKEN` as production secrets. Give the token Contents read/write
+permission on the repository connected to Pages. A published edit commits to
+GitHub and Pages rebuilds the public site when Git deployments are enabled.
 
 The Pages build carries over the site's redirects and static security headers.
 Missing pages use the Pages 404 page. Vercel's legacy HTTP 410 rules are specific
