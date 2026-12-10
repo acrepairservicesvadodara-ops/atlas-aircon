@@ -3,7 +3,7 @@
 ## Blog Studio
 
 Set `BLOG_EDITOR_USERNAME` and `BLOG_EDITOR_PASSWORD` in the ignored `.env.local`
-file. Use a randomly generated password of at least 24 characters. Run `npm ci`
+file. Use a password of at least 10 characters. Run `npm ci`
 and `npm run dev`, then sign in at `http://127.0.0.1:4321/admin/`.
 Local publishing is available on the loopback interface and writes the post to
 `src/data/blog-posts/`. Published posts appear on `/blogs/`, and their URLs are
@@ -21,7 +21,7 @@ while the WordPress export stays available as the historical source.
 Set these server-side environment variables before deploying the editor:
 
 - `BLOG_EDITOR_USERNAME` and `BLOG_EDITOR_PASSWORD` are the editor's sign-in credentials.
-  Use a random password of at least 24 characters.
+  Use a password of at least 10 characters.
 - `BLOG_GITHUB_REPOSITORY` is the GitHub repository in `owner/repository` format.
 - `BLOG_GITHUB_TOKEN` is a fine-grained token with Contents read/write access to
   that repository.

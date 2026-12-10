@@ -266,7 +266,7 @@ async function handleEditor(req, res, { localRoot, env = process.env, credential
       throw new EditorError(403, 'Open Blog Studio on this site to make changes.');
     }
     const { username, password } = credentials;
-    if (!username || !password || password.length < 24) {
+    if (!username || !password || password.length < 10) {
       throw new EditorError(503, 'Blog Studio sign-in has not been configured.');
     }
     const cookieName = local ? 'atlas-blog-local-session' : '__Host-atlas-blog-session';
