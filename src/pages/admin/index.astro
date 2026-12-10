@@ -1,0 +1,37 @@
+---
+import AdminLayout from '@layouts/AdminLayout.astro';
+---
+
+<AdminLayout title="All Blogs" listing>
+  <div id="workspace" hidden>
+    <section class="studio-panel post-table-panel" aria-label="Blog posts">
+      <form class="post-table-tools" id="post-toolbar">
+        <label>Search blogs<input id="post-search" type="search" placeholder="Search by title or URL" /></label>
+        <label>Status
+          <select id="post-filter" aria-label="Status">
+            <option value="all">All statuses</option>
+            <option value="published">Published</option>
+            <option value="hidden">Hidden</option>
+            <option value="draft">Drafts</option>
+          </select>
+        </label>
+      </form>
+      <div class="post-table-scroll">
+        <table class="post-table">
+          <thead><tr><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Published</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="post-rows"></tbody>
+        </table>
+      </div>
+      <div class="post-pagination">
+        <p id="post-count" role="status"></p>
+        <div class="studio-actions" aria-label="Blog list pages">
+          <button type="button" class="studio-button" id="previous-page">Previous</button>
+          <button type="button" class="studio-button" id="next-page">Next</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    import '../../lib/blog-list-client';
+  </script>
+</AdminLayout>

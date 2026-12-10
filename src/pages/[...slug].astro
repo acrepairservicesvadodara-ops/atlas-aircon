@@ -7,8 +7,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Icon from '@components/Icon.astro';
+import BlogContact from '@components/BlogContact.astro';
 import WhatsAppForm from '@components/WhatsAppForm.astro';
 import { cleanWpHtml } from '../lib/wp-clean';
+import BlogContent from '@components/BlogContent.astro';
+import { blogImageUrl, blogRecords, isPublicPost, legacyBlogKey } from '../lib/blog-posts';
 import { wpEntries, relatedFor, REMOVED_WP_SLUGS } from '../lib/wp-data';
 import locations from '@data/locations.json';
 
@@ -50,6 +53,7 @@ export async function getStaticPaths() {
   ]);
 
   const items = [...read('pages.json'), ...read('posts.json')];
+  const records = blogRecords();
   const seen = new Set<string>();
   const out: any[] = [];
 
@@ -57,6 +61,10 @@ export async function getStaticPaths() {
     const p = new URL(it.link).pathname; // e.g. /ac-repair-vadodara/
     const slug = decodeURIComponent(p).replace(/^\/|\/$/g, '');
     if (!slug || seen.has(slug) || REMOVED_WP_SLUGS.has(slug) || handBuiltSlugs.has(slug)) continue;
+    const blogKey = it.type === 'post' ? legacyBlogKey(it.id) : null;
+    const record = blogKey ? records.get(blogKey) : undefined;
+    if (!isPublicPost(record)) continue;
+    const edited = record?.title ? record : null;
     const itemSeo = seo[p] ?? null;
     if (itemSeo?.noindex) continue;
     seen.add(slug);
@@ -67,7 +75,9 @@ export async function getStaticPaths() {
         wpTitle: it.title.rendered as string,
         excerpt: it.excerpt?.rendered as string,
         date: it.date as string,
-        modified: it.modified as string,
+        modified: edited?.updatedAt ?? it.modified as string,
+        edited,
+        blogKey,
         seo: itemSeo,
         type: it.type as string,
         restored: null,
@@ -101,7 +111,7 @@ export async function getStaticPaths() {
   return out;
 }
 
-const { raw, wpTitle, excerpt, date, modified, seo, type, restored } = Astro.props;
+const { raw, wpTitle, excerpt, date, modified, seo, type, restored, edited, blogKey } = Astro.props;
 const currentSlug = String(Astro.params.slug || '');
 
 const decode = (s: string) =>
@@ -114,28 +124,28 @@ const decode = (s: string) =>
     .replace(/<[^>]+>/g, '')
     .trim();
 
-const cleaned = restored ? { title: restored.title, html: '' } : cleanWpHtml(raw);
+const cleaned = restored ? { title: restored.title, html: '' } : cleanWpHtml(edited?.legacyHtml ?? raw);
 const h1FromContent = cleaned.title;
 const html = cleaned.html;
 
 const rawTitle = decode(wpTitle);
-const pageTitle = restored ? restored.title : (h1FromContent || rawTitle);
+const pageTitle = edited?.title || (restored ? restored.title : (h1FromContent || rawTitle));
 
 // Clean SEO Title: prefer verified live title, else natural brand-anchored title
-const seoTitle = seo?.title
+const seoTitle = edited?.title || (seo?.title
   ? decode(seo.title)
   : pageTitle.includes('Atlas Aircon')
     ? pageTitle
-    : `${pageTitle} | Atlas Aircon`;
+    : `${pageTitle} | Atlas Aircon`);
 
 // Clean Description
-const description = restored
+const description = edited?.excerpt || (restored
   ? `${restored.intro} Book 24/7 certified engineers across Vadodara & Gujarat (${restored.priceNote}).`.slice(0, 160)
   : seo?.description
     ? decode(seo.description)
     : excerpt
       ? decode(excerpt).slice(0, 155)
-      : `Looking for expert ${pageTitle}? Atlas Aircon delivers fast technician dispatch, genuine parts, and guaranteed cooling solutions across Vadodara and Gujarat.`;
+      : `Looking for expert ${pageTitle}? Atlas Aircon delivers fast technician dispatch, genuine parts, and guaranteed cooling solutions across Vadodara and Gujarat.`);
 
 const isPost = type === 'post';
 const dateLabel = date
@@ -389,13 +399,17 @@ const schemaGraph = {
 };
 ---
 
-<BaseLayout title={seoTitle} description={description}>
+<BaseLayout
+  title={seoTitle}
+  description={description}
+  image={edited?.cover ? new URL(blogImageUrl(blogKey, 'cover'), Astro.site).href : undefined}
+>
   <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(schemaGraph)} />
+    <script type="application/ld+json" set:html={JSON.stringify(schemaGraph).replace(/</g, '\\u003c')} />
   </Fragment>
   <section class="page-header">
     <div class="header-bg"></div>
-    <div class="container relative z-10 hero-grid">
+    <div class:list={["container relative z-10", isPost ? "wp-wrap" : "hero-grid"]}>
       <div class="hero-text">
         <div class="section-badge">
           <Icon name={isPost ? 'clock' : 'map-pin'} size={14} strokeWidth={2} />
@@ -419,9 +433,7 @@ const schemaGraph = {
           <span><Icon name="check" size={14} /> Genuine Spare Parts</span>
         </div>
       </div>
-      <div class="hero-form">
-        <WhatsAppForm />
-      </div>
+      {!isPost && <div class="hero-form"><WhatsAppForm /></div>}
     </div>
   </section>
 
@@ -526,7 +538,9 @@ const schemaGraph = {
         </article>
       ) : (
         <article class="wp-prose card">
+          {edited?.cover && <img class="article-cover" src={blogImageUrl(blogKey, 'cover')} alt={edited.cover.alt} />}
           <div set:html={html} />
+          {edited?.blocks.length > 0 && <BlogContent blocks={edited.blocks} slug={blogKey} />}
 
           {supplement && (
             <div class="supplement-box">
@@ -560,6 +574,8 @@ const schemaGraph = {
           )}
         </article>
       )}
+
+      {isPost && <BlogContact />}
 
       {related.length > 0 && (
         <nav class="related card" aria-labelledby="related-heading">

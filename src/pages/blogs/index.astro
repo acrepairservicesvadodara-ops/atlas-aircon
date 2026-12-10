@@ -1,8 +1,10 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
+import BlogContact from '@components/BlogContact.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Icon from '@components/Icon.astro';
+import { blogImageUrl, blogPosts, blogRecords, formatBlogDate, isPublicPost, legacyBlogKey, legacyBlogPath } from '../../lib/blog-posts';
 
 const decode = (s: string) =>
   s
@@ -15,21 +17,37 @@ const decode = (s: string) =>
     .trim();
 
 const rawPosts = JSON.parse(fs.readFileSync(path.resolve('wp-export/posts.json'), 'utf8'));
-const posts = rawPosts
+const records = blogRecords();
+const legacyPosts = rawPosts
+  .filter((it: any) => isPublicPost(records.get(legacyBlogKey(it.id))))
   .map((it: any) => {
     const pathname = decodeURIComponent(new URL(it.link).pathname);
+    const slug = legacyBlogKey(it.id);
+    const edited = records.get(slug);
     return {
-      path: pathname,
-      title: decode(it.title?.rendered || ''),
-      excerpt: decode(it.excerpt?.rendered || it.content?.rendered || '').slice(0, 165) + '…',
+      path: legacyBlogPath(it.id, pathname),
+      title: edited?.title || decode(it.title?.rendered || ''),
+      excerpt: edited?.excerpt || decode(it.excerpt?.rendered || it.content?.rendered || '').slice(0, 165) + '…',
+      cover: edited?.cover ? { src: blogImageUrl(slug, 'cover'), alt: edited.cover.alt } : null,
       dateRaw: it.date || '2025-01-01',
       date: it.date
         ? new Date(it.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })
         : 'Atlas Engineering',
     };
   })
-  .filter((p: any) => p.title && p.path && p.path !== '/')
-  .sort((a: any, b: any) => new Date(b.dateRaw).valueOf() - new Date(a.dateRaw).valueOf());
+  .filter((p: any) => p.title && p.path && p.path !== '/');
+
+const posts = [
+  ...blogPosts().map(post => ({
+    path: `/blogs/${post.slug}/`,
+    title: post.title,
+    excerpt: post.excerpt,
+    cover: post.cover && { src: blogImageUrl(post.slug, 'cover'), alt: post.cover.alt },
+    dateRaw: post.publishedAt,
+    date: formatBlogDate(post.publishedAt),
+  })),
+  ...legacyPosts,
+].sort((a, b) => new Date(b.dateRaw).valueOf() - new Date(a.dateRaw).valueOf());
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -61,8 +79,9 @@ const schemaData = {
   <section class="section">
     <div class="container">
       <div class="blog-grid">
-        {posts.map((post: any) => (
+        {posts.map(post => (
           <a href={post.path} class="blog-card card">
+            {post.cover && <img class="blog-cover" src={post.cover.src} alt={post.cover.alt} loading="lazy" decoding="async" />}
             <div class="blog-meta">
               <span><Icon name="calendar" size={12} /> {post.date}</span>
             </div>
@@ -77,6 +96,7 @@ const schemaData = {
       </div>
     </div>
   </section>
+  <BlogContact />
 </BaseLayout>
 
 <style>
@@ -108,7 +128,7 @@ const schemaData = {
   }
   .blog-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
     gap: var(--space-6);
   }
   .blog-card {
@@ -122,6 +142,7 @@ const schemaData = {
     transform: translateY(-4px);
     box-shadow: 0 12px 30px rgba(0,0,0,0.3), 0 0 0 1px rgba(6,182,212,0.3);
   }
+  .blog-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .65rem; margin-bottom: 1rem; }
   .blog-meta {
     display: flex;
     align-items: center;

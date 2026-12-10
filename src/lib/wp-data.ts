@@ -2,6 +2,7 @@
 // Used by the HTML sitemap page and by the "Related pages" links on every migrated/restored page.
 import fs from 'node:fs';
 import path from 'node:path';
+import { blogPosts, blogRecords, isPublicPost, legacyBlogKey, legacyBlogPath } from './blog-posts';
 
 export interface WpEntry {
   path: string; // e.g. /ac-service-in-mandvi/
@@ -32,17 +33,31 @@ const decode = (s: string) =>
 let cache: WpEntry[] | null = null;
 
 export function wpEntries(): WpEntry[] {
-  if (cache) return cache;
+  if (cache && !import.meta.env.DEV) return cache;
   const dir = path.resolve('wp-export');
   const read = (f: string) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
   const seen = new Set<string>();
   const out: WpEntry[] = [];
+  const records = blogRecords();
   for (const it of [...read('pages.json'), ...read('posts.json')]) {
     const p = new URL(it.link).pathname;
     const slug = decodeURIComponent(p).replace(/^\/|\/$/g, '');
     if (!slug || seen.has(slug) || REMOVED_WP_SLUGS.has(slug)) continue;
+    const original = decodeURIComponent(p);
+    const postPath = it.type === 'post' ? legacyBlogPath(it.id, original) : original;
+    const record = it.type === 'post' ? records.get(legacyBlogKey(it.id)) : undefined;
+    if (postPath !== original) {
+      // The original URL serves a location page. The imported article has its own blog URL.
+      out.push({ path: original, slug, title: decode(it.title.rendered) || slug, type: 'page' });
+    }
     seen.add(slug);
-    out.push({ path: decodeURIComponent(p), slug, title: decode(it.title.rendered) || slug, type: it.type });
+    if (!isPublicPost(record)) continue;
+    out.push({
+      path: postPath,
+      slug: postPath === original ? slug : postPath.slice(1, -1),
+      title: record?.title || decode(it.title.rendered) || slug,
+      type: it.type,
+    });
   }
 
   // Include restored root-level business/equipment/service pages so they are cross-linked and listed on /sitemap/
@@ -74,7 +89,7 @@ const relatedCache = new Map<string, WpEntry[]>();
  * is guaranteed at least two inbound links, plus the 4 most similar slugs (shared words).
  */
 export function relatedFor(entry: WpEntry): WpEntry[] {
-  if (relatedCache.has(entry.slug)) return relatedCache.get(entry.slug)!;
+  if (!import.meta.env.DEV && relatedCache.has(entry.slug)) return relatedCache.get(entry.slug)!;
   const same = wpEntries().filter((e) => e.type === entry.type);
   const i = same.findIndex((e) => e.slug === entry.slug);
   const picked: WpEntry[] = [];

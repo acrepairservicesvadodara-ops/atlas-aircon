@@ -1,0 +1,66 @@
+---
+import fs from 'node:fs';
+import BlogContact from '@components/BlogContact.astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import {
+  archiveRoutes, blogImageUrl, blogPosts, blogRecords, formatBlogDate, isPublicPost, legacyBlogKey,
+  type BlogPost,
+} from '../../../lib/blog-posts';
+import { cleanWpHtml } from '../../../lib/wp-clean';
+import BlogContent from '@components/BlogContent.astro';
+
+export function getStaticPaths() {
+  const studio = blogPosts().map(post => ({ params: { slug: post.slug }, props: { post, key: post.slug, html: '' } }));
+  const records = blogRecords();
+  const imported = JSON.parse(fs.readFileSync('wp-export/posts.json', 'utf8'));
+  const archives = imported.flatMap((item: any) => {
+    const slug = archiveRoutes[item.id];
+    if (!slug) return [];
+    const key = legacyBlogKey(item.id);
+    const record = records.get(key);
+    if (!isPublicPost(record)) return [];
+    const cleaned = cleanWpHtml(record?.legacyHtml ?? item.content.rendered);
+    const sourceTitle = cleanWpHtml(`<h1>${item.title.rendered}</h1>`).title || slug;
+    const post: BlogPost = {
+      title: record?.title ?? cleaned.title ?? sourceTitle,
+      excerpt: record?.excerpt ?? item.excerpt.rendered.replace(/<[^>]+>/g, ' ').trim().slice(0, 165),
+      publishedAt: item.date || '2025-01-01',
+      cover: record?.cover ?? null,
+      blocks: record?.blocks || [],
+    };
+    return [{ params: { slug }, props: { post, key, html: cleaned.html } }];
+  });
+  return [...studio, ...archives];
+}
+
+const { post, key, html } = Astro.props;
+const cover = post.cover && blogImageUrl(key, 'cover');
+const canonical = new URL(`/blogs/${Astro.params.slug}/`, Astro.site).href;
+---
+
+<BaseLayout title={post.title} description={post.excerpt} canonical={canonical} image={cover ? new URL(cover, Astro.site).href : undefined}>
+  <article class="container article">
+    <header>
+      <a href="/blogs/">← All articles</a>
+      <h1>{post.title}</h1>
+      <p class="summary">{post.excerpt}</p>
+      <p class="byline"><time datetime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time> · Atlas Engineering Team</p>
+    </header>
+    {post.cover && cover && <img class="article-cover" src={cover} alt={post.cover.alt} fetchpriority="high" />}
+    {html && <div class="legacy-article" set:html={html} />}
+    <BlogContent blocks={post.blocks} slug={key} />
+  </article>
+  <BlogContact />
+</BaseLayout>
+
+<style>
+  .article { max-width: 900px; padding-block: clamp(2rem, 6vw, 5rem); }
+  header { margin-bottom: 2rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3.75rem); margin: .8rem 0; overflow-wrap: anywhere; }
+  .summary { font-size: clamp(1rem, 3vw, 1.25rem); }
+  .byline { margin-top: 1rem; font-size: .875rem; }
+  .article-cover, .legacy-article { margin-bottom: 2rem; }
+  .legacy-article :global(:is(p, h2, h3, h4, figure, table, blockquote)) { margin-block: .8rem; }
+  .legacy-article :global(:is(img, iframe)) { max-width: 100%; }
+  .legacy-article :global(img) { height: auto; }
+</style>

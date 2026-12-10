@@ -1,0 +1,15 @@
+---
+import WhatsAppForm from '@components/WhatsAppForm.astro';
+---
+
+<section class="blog-contact container" aria-label="Blog enquiries">
+  <WhatsAppForm contact />
+</section>
+
+<style>
+  .blog-contact {
+    width: min(100% - 2rem, 680px);
+    margin: clamp(1rem, 3vw, 2rem) auto clamp(2rem, 5vw, 4rem);
+    padding: 0;
+  }
+</style>

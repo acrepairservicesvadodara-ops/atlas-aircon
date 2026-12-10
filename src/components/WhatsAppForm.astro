@@ -3,27 +3,29 @@ import Icon from '@components/Icon.astro';
 
 interface Props {
   defaultLocation?: string;
+  contact?: boolean;
 }
 
-const { defaultLocation = '' } = Astro.props;
+const { defaultLocation = '', contact = false } = Astro.props;
 ---
 
 <div class="booking-form-card">
   <div class="form-header">
-    <div class="form-header-icon"><Icon name="calendar" size={20} /></div>
+    <div class="form-header-icon"><Icon name={contact ? "whatsapp" : "calendar"} size={20} /></div>
     <div>
-      <h2 class="form-title">Book AC Service Now</h2>
-      <p class="form-subtitle">Get a reply on WhatsApp in minutes</p>
+      <h2 class="form-title">{contact ? "Contact Atlas Aircon" : "Book AC Service Now"}</h2>
+      <p class="form-subtitle">{contact ? "Ask us about AC or HVAC service on WhatsApp." : "Get a reply on WhatsApp in minutes"}</p>
     </div>
   </div>
 
-  <form class="booking-form whatsapp-form" novalidate>
+  <form class="booking-form whatsapp-form" novalidate={!contact} data-contact={contact ? "blog" : undefined} aria-label={contact ? "Contact Atlas Aircon" : undefined}>
     <!-- Name -->
     <div class="form-group">
-      <label>Your Name <span class="req">*</span></label>
+      <label for={contact ? "blog-contact-name" : undefined}>Your Name <span class="req">*</span></label>
       <input
         type="text"
         class="wa-name"
+        id={contact ? "blog-contact-name" : undefined}
         placeholder="Enter your name"
         required
         autocomplete="name"
@@ -32,12 +34,14 @@ const { defaultLocation = '' } = Astro.props;
 
     <!-- Phone -->
     <div class="form-group">
-      <label>Phone Number <span class="req">*</span></label>
+      <label for={contact ? "blog-contact-phone" : undefined}>Phone Number <span class="req">*</span></label>
       <div class="phone-input-wrap">
         <span class="phone-prefix">+91</span>
         <input
           type="tel"
           class="wa-phone"
+          id={contact ? "blog-contact-phone" : undefined}
+          inputmode="tel"
           placeholder="Enter 10 digit number"
           maxlength="10"
           pattern="[6-9][0-9]{9}"
@@ -49,10 +53,10 @@ const { defaultLocation = '' } = Astro.props;
 
     <!-- Service -->
     <div class="form-group">
-      <label>Service Required <span class="req">*</span></label>
+      <label for={contact ? "blog-contact-service" : undefined}>{contact ? "What can we help with?" : "Service Required"}{!contact && <span class="req">*</span>}</label>
       <div class="select-wrap">
-        <select class="wa-service" required>
-          <option value="" disabled selected>Select Service</option>
+        <select class="wa-service" id={contact ? "blog-contact-service" : undefined} required>
+          {contact ? <option selected>General enquiry</option> : <option value="" disabled selected>Select Service</option>}
           <option>AC Repair</option>
           <option>AC Service / Power Jet Wash</option>
           <option>AC Installation</option>
@@ -72,23 +76,26 @@ const { defaultLocation = '' } = Astro.props;
 
     <!-- Area -->
     <div class="form-group">
-      <label>Area / Locality <span class="req">*</span></label>
+      <label for={contact ? "blog-contact-area" : undefined}>Area / Locality {contact ? <span class="optional">(Optional)</span> : <span class="req">*</span>}</label>
       <input
         type="text"
         class="wa-area"
+        id={contact ? "blog-contact-area" : undefined}
         placeholder="e.g., Alkapuri, Vadodara"
         value={defaultLocation}
-        required
+        required={!contact}
       />
     </div>
 
     <!-- Problem (optional) -->
     <div class="form-group">
-      <label>Problem Description <span class="optional">(Optional)</span></label>
+      <label for={contact ? "blog-contact-message" : undefined}>{contact ? <>Message <span class="req">*</span></> : <>Problem Description <span class="optional">(Optional)</span></>}</label>
       <textarea
         class="wa-problem"
-        rows="2"
-        placeholder="Describe your AC problem..."
+        id={contact ? "blog-contact-message" : undefined}
+        rows={contact ? 4 : 2}
+        required={contact}
+        placeholder={contact ? "How can we help?" : "Describe your AC problem..."}
       ></textarea>
     </div>
 
@@ -97,11 +104,11 @@ const { defaultLocation = '' } = Astro.props;
       <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>
       </svg>
-      Book Service Now
+      {contact ? "Continue to WhatsApp" : "Book Service Now"}
     </button>
 
     <p class="form-note">
-      <Icon name="lock" size={12} /> Your details are sent directly & securely via WhatsApp
+      <Icon name="lock" size={12} /> {contact ? "Review and send your message in WhatsApp." : "Your details are sent directly & securely via WhatsApp"}
     </p>
   </form>
 </div>
@@ -334,22 +341,23 @@ const { defaultLocation = '' } = Astro.props;
       const area = this.querySelector('.wa-area').value;
       const problem = this.querySelector('.wa-problem').value;
       
+      const blogContact = this.dataset.contact === 'blog';
       const lines = [
-        `🛠️ *AC SERVICE BOOKING — Atlas Aircon*`,
+        blogContact ? '*ENQUIRY FROM THE ATLAS AIRCON BLOG*' : '🛠️ *AC SERVICE BOOKING — Atlas Aircon*',
         ``,
         `👤 *Name:* ${name}`,
         `📞 *Phone:* +91 ${phone}`,
         `🔧 *Service:* ${service}`,
-        `📍 *Location:* ${area}`,
+        ...(area || !blogContact ? [`📍 *Location:* ${area}`] : []),
       ];
       
       if (problem) {
         lines.push(``);
-        lines.push(`📝 *Problem:* ${problem}`);
+        lines.push(`📝 *${blogContact ? 'Message' : 'Problem'}:* ${problem}`);
       }
       
       const message = encodeURIComponent(lines.join('\n'));
-      window.open(`https://wa.me/919727257141?text=${message}`, '_blank');
+      window.open(`https://wa.me/919727257141?text=${message}`, '_blank', 'noopener');
     });
   });
 </script>

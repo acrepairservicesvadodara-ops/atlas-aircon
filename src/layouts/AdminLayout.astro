@@ -1,0 +1,48 @@
+---
+import '@styles/global.css';
+import '@styles/blog-article.css';
+import '@styles/blog-editor.css';
+
+interface Props { title: string; listing?: boolean }
+const { title, listing = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <title>{title} | Atlas Aircon Blog Studio</title>
+</head>
+<body class="studio">
+  <header class="studio-bar">
+    <a class="studio-brand" href="/admin/" aria-label="Blog Studio">
+      <img src="/images/logo-icon.webp" alt="" />
+      <span>Blog Studio</span>
+    </a>
+    <div class="studio-actions">
+      <a class="studio-link" href="/blogs/" target="_blank" rel="noopener">View public blog <span aria-hidden="true">↗</span></a>
+      {listing && <button id="sign-out" type="button" class="studio-button" hidden>Sign out</button>}
+    </div>
+  </header>
+  <main class="studio-shell">
+    <div class="studio-intro">
+      <div>
+        {!listing && <a class="studio-link" href="/admin/">← All Blogs</a>}
+        <h1 id="studio-title">{title}</h1>
+      </div>
+      {listing && <a id="add-blog" href="/admin/new/" class="studio-button primary" hidden>+ Add New Blog</a>}
+    </div>
+    <form id="login" class="studio-panel login-panel" hidden>
+      <h2>Sign in to Blog Studio</h2>
+      <label>Username<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false" /></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
+      <button type="submit" class="studio-button primary">Sign in</button>
+    </form>
+    <p id="startup-status" role="status">Opening Blog Studio…</p>
+    <slot />
+  </main>
+</body>
+</html>

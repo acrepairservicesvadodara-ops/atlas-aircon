@@ -1,0 +1,56 @@
+---
+import AdminLayout from '@layouts/AdminLayout.astro';
+
+interface Props { editing?: boolean }
+const { editing = false } = Astro.props;
+---
+
+<AdminLayout title={editing ? 'Edit Blog' : 'Add New Blog'}>
+  <div id="workspace" class="editor-page" hidden>
+    <form id="post-form" class="studio-panel composer">
+      <div class="composer-heading">
+        <p class="studio-kicker" id="post-state">New post</p>
+        <div class="studio-actions">
+          <button type="button" id="preview-toggle" class="studio-button">Preview</button>
+          <button type="button" id="save-draft" class="studio-button">Save draft</button>
+          <button type="submit" id="publish" class="studio-button primary">Publish</button>
+        </div>
+      </div>
+      <div id="post-management" class="studio-actions post-management" hidden>
+        <a id="view-post" class="studio-button" target="_blank" rel="noopener">View article ↗</a>
+        <button type="button" id="visibility" class="studio-button">Hide post</button>
+        <button type="button" id="delete-post" class="studio-button danger">Delete post</button>
+      </div>
+      <p id="editor-status" role="status" tabindex="-1" hidden></p>
+      <div id="editor-fields">
+        <div class="post-details">
+          <label>Post title<input id="post-title" placeholder="Give your article a title" maxlength="180" /></label>
+          <label>Post URL<span class="url-input"><span id="url-prefix" aria-hidden="true">/blogs/</span><input id="post-slug" maxlength="100" placeholder="your-post-title" /></span></label>
+          <label>Summary<textarea id="post-excerpt" rows="2" maxlength="240" placeholder="A short description for the blog listing"></textarea></label>
+          <div class="cover-field">
+            <h3>Cover image</h3>
+            <div id="cover"></div>
+          </div>
+        </div>
+        <div class="body-editor">
+          <h3>Article content</h3>
+          <div id="imported-content" hidden>
+            <label id="imported-label">Imported article text</label>
+            <div id="legacy-editor" class="legacy-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="imported-label"></div>
+          </div>
+          <div id="blocks"></div>
+          <div class="add-blocks" aria-label="Add a section">
+            <button type="button" class="studio-button" data-add="h2">+ Heading</button>
+            <button type="button" class="studio-button" data-add="h3">+ Subheading</button>
+            <button type="button" class="studio-button" data-add="p">+ Paragraph</button>
+            <button type="button" class="studio-button" data-add="image">+ Image</button>
+          </div>
+        </div>
+      </div>
+      <article id="post-preview" class="post-preview" hidden aria-label="Article preview"></article>
+    </form>
+  </div>
+  <script>
+    import '../lib/blog-editor-client';
+  </script>
+</AdminLayout>

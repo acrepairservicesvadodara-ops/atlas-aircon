@@ -1,0 +1,24 @@
+---
+import { blogImageUrl, type BlogBlock } from '../lib/blog-posts';
+import '@styles/blog-article.css';
+
+interface Props {
+  blocks: BlogBlock[];
+  slug: string;
+}
+
+const { blocks, slug } = Astro.props;
+---
+
+<div class="blog-content">
+  {blocks.map((block, i) => {
+    if (block.type === 'image') return (
+      <figure>
+        <img src={blogImageUrl(slug, i)} alt={block.alt} loading="lazy" decoding="async" />
+        {block.caption && <figcaption>{block.caption}</figcaption>}
+      </figure>
+    );
+    const Tag = block.type;
+    return <Tag data-font={block.font} data-align={block.align} data-bold={block.bold} data-italic={block.italic} style={`--block-size: ${block.size / 16}rem`}>{block.text}</Tag>;
+  })}
+</div>
