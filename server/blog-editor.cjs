@@ -144,6 +144,7 @@ function githubStore(env) {
       method,
       headers: {
         Accept: 'application/vnd.github+json',
+        'User-Agent': 'Atlas-Aircon-Blog-Studio',
         Authorization: 'Bearer ' + token,
         'X-GitHub-Api-Version': '2022-11-28',
         'Content-Type': 'application/json',
