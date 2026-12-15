@@ -38,11 +38,38 @@ const { title, listing = false } = Astro.props;
     <form id="login" class="studio-panel login-panel" hidden>
       <h2>Sign in to Blog Studio</h2>
       <label>Username<input name="username" required autocomplete="username" autocapitalize="none" spellcheck="false" /></label>
-      <label>Password<input name="password" type="password" required autocomplete="current-password" /></label>
+      <div class="login-password">
+        <label for="login-password">Password</label>
+        <div class="password-input">
+          <input id="login-password" name="password" type="password" required autocomplete="current-password" />
+          <button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-controls="login-password" aria-pressed="false">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+              <circle cx="12" cy="12" r="2.5" />
+              <path class="password-toggle-slash" d="m3 3 18 18" />
+            </svg>
+          </button>
+        </div>
+      </div>
       <button type="submit" class="studio-button primary">Sign in</button>
     </form>
     <p id="startup-status" role="status">Opening Blog Studio…</p>
     <slot />
   </main>
+  <script>
+    const password = document.querySelector<HTMLInputElement>('#login-password');
+    const toggle = document.querySelector<HTMLButtonElement>('#toggle-password');
+    if (password && toggle) {
+      toggle.addEventListener('click', () => {
+        const visible = password.type === 'password';
+        password.type = visible ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(visible));
+      });
+      password.form?.addEventListener('submit', () => {
+        password.type = 'password';
+        toggle.setAttribute('aria-pressed', 'false');
+      });
+    }
+  </script>
 </body>
 </html>

@@ -23,6 +23,12 @@
 .composer-heading { margin-bottom: 1.3rem; }
 .studio label { display: grid; gap: .35rem; color: #d1def0; font-weight: 600; font-size: .85rem; }
 .studio :is(input:not([type="checkbox"]), textarea, select) { width: 100%; min-width: 0; border: 1px solid #354b63; border-radius: .5rem; background: #0b1525; color: #eff9ff; font: inherit; font-weight: 400; padding: .55rem .7rem; color-scheme: dark; }
+.login-password { display: grid; gap: .35rem; font-size: .85rem; }
+.password-input { position: relative; }
+.studio .password-input input { padding-inline-end: 3rem; min-height: 44px; }
+.password-toggle { position: absolute; inset-block: 0; inset-inline-end: 0; width: 44px; display: grid; place-items: center; border: 0; border-radius: .5rem; background: transparent; color: #d1def0; cursor: pointer; }
+.password-toggle:hover { color: #9cecff; }
+.password-toggle[aria-pressed="false"] .password-toggle-slash { display: none; }
 .studio textarea { resize: vertical; }
 .studio input[readonly] { color: #a7b6ca; }
 .url-input { display: flex; align-items: center; gap: .5rem; color: #a7b6ca; }
